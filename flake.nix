@@ -11,7 +11,7 @@
     in
     {
       packages.x86_64-linux.default = with pkgs; stdenv.mkDerivation {
-        name = "robbins-cc-zola";
+        name = "robbins-page-zola";
         src = ./.;
         buildInputs = with pkgs; [ zola ];
         configurePhase = ''
