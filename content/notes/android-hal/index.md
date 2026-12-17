@@ -50,8 +50,8 @@ These are directly taken, simplified, or adapted from the [AOSP HAL Docs](https:
 - Passthrough HAL: HAL service that is loaded directly into the client process
 
 # Legacy (pre-8.0) HALs
-{{ figure(src="./pre-treble.png", alt="", caption="Pre-Treble architecture. Source: Opersys Embedded Android Slide Deck", width="500", height="300") }}
-{{ figure(src="./pre-treble-2.png", alt="", caption="Pre-Treble architecture. Source: Opersys Embedded Android Slide Deck", width="200", height="300") }}
+{{ <figure src="./pre-treble.png" alt="" caption="Pre-Treble architecture. Source: Opersys Embedded Android Slide Deck" width="500" height="300" page /> }}
+{{ <figure src="./pre-treble-2.png" alt="" caption="Pre-Treble architecture. Source: Opersys Embedded Android Slide Deck" width="200" height="300" page /> }}
 
 Google describes these HALs as having "rough versioning and a roughly stable ABI", but that they "never provided hard stability guarantees".
 

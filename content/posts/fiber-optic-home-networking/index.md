@@ -29,7 +29,7 @@ In order for my cabling to blend in along the baseboards, it needed to be white.
 denote the type of fiber (e.g. single-mode vs multi-mode, OM3 vs OM4, etc.), it's not common to see white outer jackets. Some companies allowed custom outer jacket color, but they often only had
 colors like red, yellow, or green. I couldn't find white anywhere. FS.com would sell me a custom order, but the minimum order quantity was a kilometer! 
 
-{{ figure(src="fiber-optic-patch-cables.jpg", alt="alt text", caption="They're really not the best colors if you want the cable to blend in. Source: FS.com", width="300", height="300") }}
+{{ <figure src="fiber-optic-patch-cables.jpg" caption="They're really not the best colors if you want the cable to blend in. Source: FS.com" width="300" height="300" page /> }}
 
 Then I remembered that I just moved, and my ISP, Bell, had ran a long fiber patch cable from one wall of my house where the fiber line comes in, to the other where the modem was. Could I use that cabling?
 That fiber patch cable had plenty of excess, as the technicians simply use pre-terminated lengths instead of fusion-splicing them in the customers home, and, most importantly, it was white, 

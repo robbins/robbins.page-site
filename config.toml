@@ -19,18 +19,17 @@ feed_filenames = ["feed.xml"] # "feed.xml" | "atom.xml" | "rss.xml", read docs f
 taxonomies = [{ name = "tags" }, { name = "categories" }]
 
 [markdown]
-highlight_code = true
-highlight_theme = "css"
-extra_syntaxes_and_themes = ["themes/serene/highlight_themes"]
-highlight_themes_css = [
-  { theme = "serene-light", filename = "hl-light.css" },
-  { theme = "serene-dark", filename = "hl-dark.css" },
-]
 render_emoji = false
 external_links_target_blank = false
 external_links_no_follow = true
 external_links_no_referrer = true
 smart_punctuation = false
+github_alerts = true
+
+[markdown.highlighting]
+style = "class"
+light_theme = "github-light"
+dark_theme = "github-dark"
 
 [slugify]
 paths = "on"
@@ -41,12 +40,19 @@ anchors = "on"
 
 [extra]
 
-sections = [
-  { name = "posts", path = "/posts", is_external = false },
-  { name = "projects", path = "/projects", is_external = false },
-  { name = "notes", path = "/notes", is_external = false },
-  { name = "about", path = "/about", is_external = false },
-  { name = "tags", path = "/tags", is_external = false },
+name = "Nate Robbins"
+bio = "Embedded development, systems programming, hardware hacking, Android, Linux, and more. "
+links = [
+    { name = "GitHub", icon = "github", url = "https://github.com/robbins" },
+    { name = "LinkedIn", icon = "linkedin", url = "https://www.linkedin.com/in/nathanael-robbins" },
+]
+
+nav  = [
+  { name = "posts", path = "/posts" },
+  { name = "projects", path = "/projects" },
+  { name = "notes", path = "/notes" },
+  { name = "about", path = "/about" },
+  { name = "tags", path = "/tags" },
   # { name = "github", path = "https://github.com/<your-username>", is_external = true },
 ]
 blog_section_path = "/posts"

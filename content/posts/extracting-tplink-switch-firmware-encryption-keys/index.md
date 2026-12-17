@@ -6,7 +6,8 @@ date = "2025-09-17"
 tags=["reverse-engineering", "network-switch", "tp-link"]
 +++
 
-{{ note(header="Parallel Investigation", body="I'm posting this way after I wrote it, but right after I looked into this, so did [tangrs](https://blog.tangrs.id.au/2025/09/22/decrypting-tplink-smart-switch-firmware/). He found out that that the non-GPL system binaries are included in TP-Link's GPL source code dump, so the firmware can be analyzed and the firmware extracted without needing to own the hardware. I forked the TP-Link decryption project that I found while researching this encryption, and used @tangrs' method to support switch firmware decryption.") }}
+> [!NOTE]
+> I'm posting this way after I wrote it, but right after I looked into this, so did [tangrs](https://blog.tangrs.id.au/2025/09/22/decrypting-tplink-smart-switch-firmware/). He found out that that the non-GPL system binaries are included in TP-Link's GPL source code dump, so the firmware can be analyzed and the firmware extracted without needing to own the hardware. I forked the TP-Link decryption project that I found while researching this encryption, and used @tangrs' method to support switch firmware decryption.
 
 # Introduction
 I was recently in the market for a network switch with at least 4x 2.5G Base-T ports and 2x SFP+ 10G ports. One switch I came across was the TPLink Omada SG3210X-M2, which fit all my criteria
@@ -34,7 +35,7 @@ Analyzed 1 file for 85 file signatures (187 magic patterns) in 108.0 millisecond
 ```
 
 Not a good sign. Lets check out the entropy:
-{{ figure(src="./SG3210X-M2v1_en_1.0.3_[20240528-rel72451]_up.bin.png", width=300, height=50, caption="Entropy") }}
+{{ <figure src="./SG3210X-M2v1_en_1.0.3_[20240528-rel72451]_up.bin.png" width="300" height="50" caption="Entropy" page /> }}
 It's either encrypted or compressed - let's do some research.
 
 # Existing TP Link Firmware Encryption Research
@@ -68,8 +69,8 @@ There doesn't seem to be a transition firmware either, as all firmware files lis
 
 # Hardware Hacking Time
 Opening it up, we notice a Winbond W25Q256JV SPI flash in a 16-pin SOIC package.
-{{ figure(src="top.jpg", width=300, height=50, caption="Top") }}
-{{ figure(src="bottom.jpg", width=300, height=50, caption="Bottom") }}
+{{ <figure src="top.jpg" width="300" height="50" caption="Top" page /> }}
+{{ <figure src="bottom.jpg" width="300" height="50" caption="Bottom" page /> }}
 Connecting to it with a combination of 8-pin SOIC clip + PCBite probes, and talking SPI with help from a Tigard, we can dump it with flashrom:
 ```bash
 >sudo flashrom --programmer ft2232_spi:type=2232H,port=B,divisor=16 -c W25Q256JV_Q -r dump.bin

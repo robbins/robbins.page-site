@@ -6,8 +6,8 @@ date = "2025-01-19"
 tags=["android"]
 +++
 
-{{ note(header="Disclaimer", body="I did the bringup for this device in August 2023, so I may have forgotten some things by now. I also tried to remove extraneous information in the tree that I thought was required at the time to solve
-whatever issue I was facing, but ended up not being necessary, but I may be missing some parts. For the full tree, see [GitHub](https://github.com/robbins/android_device_motorola_ibiza-twrp)") }}
+> [!NOTE]
+> I did the bringup for this device in August 2023, so I may have forgotten some things by now. I also tried to remove extraneous information in the tree that I thought was required at the time to solve whatever issue I was facing, but ended up not being necessary, but I may be missing some parts. For the full tree, see [GitHub](https://github.com/robbins/android_device_motorola_ibiza-twrp)")
 
 # What is TWRP
 TWRP is a custom recovery for Android. When installed (on phones with an unlocked bootloader), it has more features than the stock Android recovery, such as the ability to flash custom ROMs and kernels,
@@ -35,7 +35,7 @@ First, we need to collect some information about the device. The device can be b
 - Model number is XT2137-1
 
 By booting into recovery (reboot the phone while holding Volume Down), and then selecting fastboot, we can run the same command from userspace fastboot:
-{{ note(clickable=true, hidden=true, header="Bootloader variables", body="
+{% <detail title="Bootloader variables" default_open={false}> %}
 ```shell
 > fastboot getvar all
 (bootloader) cpu-abi:arm64-v8a
@@ -109,7 +109,8 @@ By booting into recovery (reboot the phone while holding Volume Down), and then 
 (bootloader) version-os:11
 (bootloader) first-api-level:30
 (bootloader) dynamic-partition:true
-```") }}
+```
+{% </detail> %}
 
 - We have dynamic partitions
 - The SOC is ARM64-v8

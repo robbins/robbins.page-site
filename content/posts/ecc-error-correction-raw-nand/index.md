@@ -6,7 +6,8 @@ date = "2026-08-18"
 tags=["reverse-engineering", "hardware-hacking", "nand", "linux"]
 +++
 
-{{ note(header="Disclaimer", body="This started out as mostly a summation of pre-existing information on this topic but I thought it might be useful to have a demonstration of the practical applications and my process, as I tried to do this for the first time knowing hardly anything, mis-steps included. And while there were many, I ending up finding and fixing a bug in the tool I was using, so it ending up being even more useful than I'd thought!") }}
+> [!NOTE]
+> This started out as mostly a summation of pre-existing information on this topic but I thought it might be useful to have a demonstration of the practical applications and my process, as I tried to do this for the first time knowing hardly anything, mis-steps included. And while there were many, I ending up finding and fixing a bug in the tool I was using, so it ending up being even more useful than I'd thought!
 
 # Context / Tangent
 This all started when I decided to follow the excellent [pon.wiki](https://pon.wiki/) to replace my ISP's modem/router/AP combination with my own equipment.
@@ -41,7 +42,7 @@ Page Per Block: 64
 Total Blocks: 4096
 ```
 
-{{ figure(src="xgecu.jpeg", width=300, height=50, caption="Chip in the socket") }}
+{{ <figure src="xgecu.jpeg" width="300" height="50" caption="Chip in the socket" page /> }}
 
 # Binwalk
 Binwalk seemed to be able to find some partition/filesystem information (to be honest, I don't quite understand the stack of MTD->UBI->UBIFS),
@@ -109,7 +110,7 @@ each plane is made up of 2048 blocks.
 
 Looking at a hexdump of our file, we can indeed see the data and the distinctive spare area.
 
-{{ figure(src="block0page0.png", width=300, height=50, caption="Block 0 page 0 data and spare") }}
+{{ <figure src="block0page0.png" width="300" height="50" caption="Block 0 page 0 data and spare" page /> }}
 
 ## Attempt 1: Just remove the OOB data
 My first attempt was just to strip out the OOB data, removing the 128 bytes at the end of each page and leaving just the data.
@@ -313,7 +314,7 @@ poly 22531 different OOB sectors: 22
 ```
 
 Why did the number of different sectors almost double? I went back to the software and noticed it has an option for bit flip permission:
-{{ figure(src="bit-flip-permission.png", width=800, height=100, caption="Bit Flip Permission") }}
+{{ <figure src="bit-flip-permission.png" width="800" height="100" caption="Bit Flip Permission" page /> }}
 
 This seems to be used in the "Verify" function, which reads the chip a second time and compares the two reads, considering it a pass if there are less than
 n bit errors per m-byte segment, which the ECC can successfully correct. But this methodology seems flawed to me, because the read we're comparing against

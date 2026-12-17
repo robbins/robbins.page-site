@@ -39,16 +39,16 @@ on Ebay for $90 CAD - it was released in 2018 with Android 8.0 and only runs Lin
 Let's check out Sony's guide and see where the UART pins are. Did we get lucky with a phone that has them on the SD card? Unfortunately not - we only get this image, which isn't very descriptive,
 and no shot of the board. Time for a teardown!
 
-{{ figure(src="XA2-UART-illustration_23_03_2023.png", width=300, height=50, caption="UART ports") }}
+{{ <figure src="XA2-UART-illustration_23_03_2023.png" width="300" height="50" caption="UART ports" page /> }}
 
 The back plastic cover comes off fairly easily with a heatgun, revealing the inside of the phone. Make sure not to pull to hard as the fingerprint sensor ribbon cable is still connected.
-{{ figure(src="xa2_back_cover_straight.jpg", width=300, height=50, caption="The back cover partially removed") }}
+{{ <figure src="xa2_back_cover_straight.jpg" width="300" height="50" caption="The back cover partially removed" page /> }}
 
 Next, there's just 3 screws to remove the plastic cover over the PCB:
-{{ figure(src="xa2_back_no_cover.jpg", width=300, height=50, caption="The back cover partially removed") }}
+{{ <figure src="xa2_back_no_cover.jpg" width="300" height="50" caption="The back cover partially removed" page /> }}
 
 Do you see the UART pins? Me neither - let's zoom in. They're right here, labelled TX and RX, on the left side:
-{{ figure(src="./xa2_uart_closeup.jpg", width=300, height=50, caption="Closeup of the UART TX/RX pins") }}
+{{ <figure src="./xa2_uart_closeup.jpg" width="300" height="50" caption="Closeup of the UART TX/RX pins" page /> }}
 
 Luckily they're not as small as the 8 (presumably) JTAG pins right above them.
 
@@ -56,7 +56,7 @@ Luckily they're not as small as the 8 (presumably) JTAG pins right above them.
 The first attempt at soldering some cut up breadboard jumper wires failed as it was hard to get the wires to actually stick to the pads. After buying some 26-AWG wire (which was still too large)
 and using some hot glue, the second attempt went much better:
 
-{{ figure(src="./xa2_solder_closeup.jpg", width=300, height=50, caption="Wires sucessfully soldered") }}
+{{ <figure src="./xa2_solder_closeup.jpg" width="300" height="50" caption="Wires sucessfully soldered" page /> }}
 
 # Reading the data
 Now, all we have to do is make use of the signals on these wires. Sony recommends soldering a connector to the board and using a USB-to-UART adapter, but I didn't have one
@@ -116,7 +116,7 @@ void app_main(void)
 
 This code sets up the UART peripheral with the correct baud rate and transmission settings, specifies which GPIO pins to use, and starts reading into a buffer in a loop.
 Here's the whole setup:
-{{ figure(src="whole_setup.jpg", width=300, height=50, caption="The simple setup") }}
+{{ <figure src="whole_setup.jpg" width="300" height="50" caption="The simple setup" page /> }}
 
 # Logs
 After flashing the code and rebooting the device, we do see some output. It works! Sort of.

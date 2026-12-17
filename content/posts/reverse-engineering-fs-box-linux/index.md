@@ -17,8 +17,8 @@ I wanted to see if there might be any useful information we can gain about these
 # Exploration
 ## Hardware
 We start with the physical hardware itself:
-{{ figure(src="./PCB_Top.jpeg", width=300, height=300, caption="PCB Top") }}
-{{ figure(src="./PCB_Bottom.jpeg", width=300, height=300, caption="PCB Bottom") }}
+{{ <figure src="./PCB_Top.jpeg" width="300" height="300" caption="PCB Top" page /> }}
+{{ <figure src="./PCB_Bottom.jpeg" width="300" height="300" caption="PCB Bottom" page /> }}
 
 Like I alluded to just above, it's very simple hardware. An STM32F407 microcontroller, the 4 SFP interfaces, a Bluetooth module, and that's pretty much it.
 
@@ -35,7 +35,7 @@ hid-generic 0003:4653:4342.004D: hiddev98,hidraw5: USB HID v1.01 Device [Fiber S
 
 
 Next, there is the [website](fsbox.com) that provides a GUI:
-{{ figure(src="./Website.png", width=500, height=500, caption="fsbox.com") }}
+{{ <figure src="./Website.png" width="500" height="500" caption="fsbox.com" page /> }}
 
 And the 3rd part is an FS_Server driver that it complains isn't installed, and which only works on Windows or macOS (the macOS installer is just a downloader for a ZIP similar to the Windows direct download).
 
@@ -168,7 +168,7 @@ Both the driver and the microcontroller know this "key" string, and `Handle_Chec
 
 ## Getting responses
 I've just plugged in an SFP module with nothing attached on the other end, and we can see some basic functionality:
-{{ figure(src="./fs-box-sfp.jpeg", width=300, height=300, caption="FS Box with an SFP plugged in") }}
+{{ <figure src="./fs-box-sfp.jpeg" width="300" height="300" caption="FS Box with an SFP plugged in" page /> }}
 
 ```
 Fiber Store:FS Coding Box V4.5:FSB0001

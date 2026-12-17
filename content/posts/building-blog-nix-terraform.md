@@ -6,12 +6,13 @@ date = "2025-07-27"
 tags=["nix", "linux", "terraform"]
 +++
 
-{% note(title="") %}
-This is an updated version of this blog post that used a different Terraform module to deploy NixOS changes to the VM. The previous version can be found in the Git history.
-{% end %}
+> [!NOTE]
+> This is an updated version of this blog post that used a different Terraform module to deploy NixOS changes to the VM. The previous version can be found in the Git history.
 
 # Architecture & Workflow
-{{ note(header="Disclaimer", body="This website could easily just be a GitHub pages with orders of magnitude less complexity. But that's not as fun.") }}
+> [!NOTE]
+> "This website could easily just be a GitHub pages with orders of magnitude less complexity. But that's not as fun."
+
 This blog is hosted on a NixOS Google Cloud VM running Nginx, with Cloudflare for caching & dynamic DNS. Before I get into the specifics of the setup, I'd like to demonstrate the workflow:
 
 To iterate and test changes locally:
@@ -233,9 +234,8 @@ The root of the "robbins.page" virtual host, however, isn't a typical path to "/
 
 # Secrets
 We want to protect our Cloudflare API token and SSL certificate key. [Agenix](https://github.com/ryantm/agenix) allows us to commit encrypted secrets that can be decrypted by the target host, using their private SSH host key.
-{% important(title="Bootstrap") %}
-This means that the host needs to be initially provisioned without secrets, to generate the SSH host keys, and then the secrets can be encrypted with the corresponding public key.
-{% end %}
+> [!IMPORTANT]
+> This means that the host needs to be initially provisioned without secrets, to generate the SSH host keys, and then the secrets can be encrypted with the corresponding public key.
 
 ```nix,name=secrets/secrets.nix
 let
@@ -408,7 +408,7 @@ jobs:
         run: |
           curl -X POST https://api.github.com/repos/robbins/robbins.page-infra/dispatches \
           -H 'Accept: application/vnd.github.everest-preview+json' \
-          -u ${{ secrets.ACCESS_TOKEN }} \
+          -u $\{\{ secrets.ACCESS_TOKEN \}\} \
           --data '{"event_type": "site_updated"}'
 ```
 
@@ -420,10 +420,10 @@ on:
   push:
 
 env:
- TF_VAR_ACCOUNT_JSON: ${{ secrets.TF_VAR_ACCOUNT_JSON }}
- TF_VAR_INSTANCE_SSH_KEY: ${{ secrets.TF_VAR_INSTANCE_SSH_KEY }}
- TF_VAR_ROBBINS_PAGE_PEM: ${{ secrets.TF_VAR_ROBBINS_PAGE_PEM }}
- TF_VAR_ROBBINS_PAGE_KEY: ${{ secrets.TF_VAR_ROBBINS_PAGE_KEY }}
+ TF_VAR_ACCOUNT_JSON: $\{\{ secrets.TF_VAR_ACCOUNT_JSON \}\}
+ TF_VAR_INSTANCE_SSH_KEY: $\{\{ secrets.TF_VAR_INSTANCE_SSH_KEY \}\}
+ TF_VAR_ROBBINS_PAGE_PEM: $\{\{ secrets.TF_VAR_ROBBINS_PAGE_PEM \}\}
+ TF_VAR_ROBBINS_PAGE_KEY: $\{\{ secrets.TF_VAR_ROBBINS_PAGE_KEY \}\}
 
 jobs:
   build-deploy:
@@ -450,7 +450,7 @@ jobs:
         uses: hashicorp/setup-terraform@v2.0.3
         with:
           # The API token for a Terraform Cloud/Enterprise instance to place within the credentials block of the Terraform CLI configuration file.
-          cli_config_credentials_token: ${{ secrets.TF_USER_API_TOKEN }}
+          cli_config_credentials_token: $\{\{ secrets.TF_USER_API_TOKEN \}\}
           terraform_version: 1.3.6
         
       - name: Terraform init

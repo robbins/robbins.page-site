@@ -14,15 +14,23 @@
         name = "robbins-page-zola";
         src = ./.;
         buildInputs = with pkgs; [ zola ];
+        nativeBuildInputs = with pkgs; [ cacert ];
         configurePhase = ''
+          runHook preConfigure
           mkdir -p "themes/${themeName}"
           cp -r ${serene-zola}/* "themes/${themeName}"
+          runHook postConfigure
         '';
         buildPhase = ''
+          runHook preBuild
+          export SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt
           zola build
+          runHook postBuild
         '';
         installPhase = ''
+          runHook preInstall
           cp -r public $out
+          runHook postInstall
         '';
       };
       devShells."x86_64-linux".default = pkgs.mkShell {

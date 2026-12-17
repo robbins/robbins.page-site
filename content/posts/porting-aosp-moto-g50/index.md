@@ -62,7 +62,7 @@ The actual contents of this post might not be so structured as I try things, inv
 # Adding a new device
 We can follow the [AOSP docs](https://source.android.com/docs/setup/create/new-device) to create the initial makefiles. My device's codename is `ibiza`, so that's what I'll use as the board/device name.
 
-{% detail(title="Initial makefiles", default_open=false) %}
+{% <detail title="Initial makefiles" default_open={false}> %}
 ```Make,name=AndroidProducts.mk
 PRODUCT_MAKEFILES := \
 	$(LOCAL_DIR)/aosp_ibiza.mk
@@ -93,7 +93,7 @@ TARGET_BOOTLOADER_BOARD_NAME = ibiza
 ```Make,name=device-ibiza.mk
 PRODUCT_SHIPPING_API_LEVEL := 30
 ```
-{% end %}
+{% </detail> %}
 
 We now get:
 ```Bash
@@ -105,7 +105,7 @@ The contents of this doesn't matter so much, as we'll have lots to add later.
 
 ## Defining architectures
 The SDM4350 has Kryo cores, and ARM naming is confusing but we should have at least ARMv8.2-A, and it supports both 32-bit and 64-bit.
-{% detail(title="BoardConfig.mk changes", default_open=false) %}
+{% <detail title="BoardConfig.mk changes" default_open={false}> %}
 ```diff
 diff --git a/BoardConfig.mk b/BoardConfig.mk
 index 2c70004..a9cc1d5 100644
@@ -127,10 +127,10 @@ index 2c70004..a9cc1d5 100644
 +TARGET_2ND_CPU_VARIANT := generic
 +TARGET_2ND_CPU_VARIANT_RUNTIME := kryo
 ```
-{% end %}
+{% </detail> %}
 
 and we can lunch successfully:
-{% detail(title="lunch aosp_ibiza-eng", default_open=false) %}
+{% <detail title="lunch aosp_ibiza-eng" default_open={false}> %}
 ```Bash
 ============================================
 PLATFORM_VERSION_CODENAME=REL
@@ -156,7 +156,7 @@ BUILD_ID=SP2A.220505.008
 OUT_DIR=out
 ============================================
 ```
-{% end %}
+{% </detail> %}
 
 and then `m`:
 ```Bash
@@ -175,7 +175,7 @@ boot_stock/kernel: Linux kernel ARM64 boot executable Image, little-endian, 4K p
 We get some information here for mkbootimg arguments, but the majority of device-specific information will be in the `vendor_boot.img` instead since our device [launched with Android 11](https://source.android.com/docs/core/architecture/partitions/vendor-boot-partitions).
 Let's add our stock kernel by copying it directly to the `out/target/product/ibiza` directory where it was looked for.
 
-{% detail(title="Adding stock kernel prebuilt", default_open=false) %}
+{% <detail title="Adding stock kernel prebuilt" default_open={false}> %}
 ```diff
 diff --git a/device-ibiza.mk b/device-ibiza.mk
 index afc954f..addf8f6 100644
@@ -193,12 +193,12 @@ new file mode 100644
 index 0000000..c340a88
 Binary files /dev/null and b/prebuilt/kernel differ
 ```
-{% end %}
+{% </detail> %}
 
 # VINTF shenanigans
 ## Device manifest
 We now get an error about a missing VINTF manifest:
-{% detail(title="Error: VINTF manifest", default_open=false) %}
+{% <detail title="Error: VINTF manifest" default_open={false}> %}
 ```Bash
 FAILED: out/target/product/ibiza/obj/PACKAGING/check_vintf_all_intermediates/check_vintf_vendor.log
 /bin/bash -c "( out/host/linux-x86/bin/checkvintf --check-one --dirmap /vendor:out/target/product/ibiza/system/vendor --property ro.boot.product.vendor.sku= > out/target/product/ibiza/obj/PACKAGING/check_vintf_all_intermediates/check_vintf_vendor.log 2>&1 ) || ( cat out/target/product/ibiza/obj/PACKAGING/check_vintf_all_intermediates/check_vintf_vendor.log && exit 1 )"
@@ -216,7 +216,7 @@ checkvintf I 06-20 01:07:48  1113  1113 VintfObject.cpp:58] getDeviceCompatibili
 checkvintf I 06-20 01:07:48  1113  1113 HostFileSystem.cpp:43] Fetch 'out/target/product/ibiza/system/vendor/etc/vintf/compatibility_matrix.xml': OK
 checkvintf I 06-20 01:07:48  1113  1113 VintfObject.cpp:64] getDeviceCompatibilityMatrix: Successfully processed VINTF information
 ```
-{% end %}
+{% </detail> %}
 
 According to the [VINTF documentation](https://source.android.com/docs/core/architecture/vintf/objects), there is the framework manifest (in the `system` partition which is defined by AOSP), and the device manifest which is vendor + ODM manifest.
 The stock ROM has the following files:
@@ -252,7 +252,7 @@ We can see 4 ODM manifests, and the device and framework manifests. We want the 
         <name>android.hardware.audio</name>
 ```
 
-{% detail(title="Adding VINTF manifest", default_open=false) %}
+{% <detail title="Adding VINTF manifest" default_open={false}> %}
 ```diff
 diff --git a/device-ibiza.mk b/device-ibiza.mk
 index ed7b6ea..5112205 100644
@@ -267,20 +267,20 @@ index ed7b6ea..5112205 100644
 +## Device manifest (from vendor)
 +DEVICE_MANIFEST_FILE := $(LOCAL_PATH)/vintf/manifest.xml
 ```
-{% end %}
+{% </detail> %}
 
 ## Sepolicy version
 Next, we get this error relating to the sepolicy verson:
-{% detail(title="Error: VINTF manifest sepolicy", default_open=false) %}
+{% <detail title="Error: VINTF manifest sepolicy" default_open={false}> %}
 ```Bash
 FAILED: out/target/product/ibiza/gen/ETC/vendor_manifest.xml_intermediates/manifest.xml
 /bin/bash -c "BOARD_SEPOLICY_VERS=32.0 	PRODUCT_ENFORCE_VINTF_MANIFEST=true 	PRODUCT_SHIPPING_API_LEVEL=30 	out/host/linux-x86/bin/assemble_vintf -o out/target/product/ibiza/gen/ETC/vendor_manifest.xml_intermediates/manifest.xml 		-i device/motorola/ibiza/vintf/manifest.xml"
 Cannot override existing value 30.0 with BOARD_SEPOLICY_VERS (which is 32.0).
 ```
-{% end %}
+{% </detail> %}
 
 This line will be added automatically to our device manifest by the build system (check `out/target/product/ibiza/vendor/etc/manifest.xml`), so we can drop this line since we don't want to do anything SELinux related at this point.
-{% detail(title="Remove the key", default_open=false) %}
+{% <detail title="Remove the key" default_open={false}> %}
 ```diff
 diff --git a/vintf/manifest.xml b/vintf/manifest.xml
 index 0554f84..f370266 100644
@@ -296,11 +296,11 @@ index 0554f84..f370266 100644
      <kernel target-level="5"/>
  </manifest>
  ```
-{% end %}
+{% </detail> %}
 
 ## Missing HALs
 Next, we get this error from `check_vintf`:
-{% detail(title="Error: check_vintf", default_open=false) %}
+{% <detail title="Error: check_vintf" default_open={false}> %}
 ```Bash
 checkvintf I 06-20 01:51:14 52453 52453 check_vintf.cpp:388] The following HALs in device manifest are not declared in FCM <= level 5:
 checkvintf I 06-20 01:51:14 52453 52453 check_vintf.cpp:391]   android.hardware.radio@1.2::ISap/slot2
@@ -447,7 +447,7 @@ checkvintf E 06-20 01:51:14 52453 52453 check_vintf.cpp:620] 2. Check for any ty
 checkvintf E 06-20 01:51:14 52453 52453 check_vintf.cpp:620] 3. For new platform HALs, add them to any framework compatibility matrix with FCM version >= 5 where applicable.
 checkvintf E 06-20 01:51:14 52453 52453 check_vintf.cpp:620] 4. For device-specific HALs, add to DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE or DEVICE_PRODUCT_COMPATIBILITY_MATRIX_FILE.: Success
 ```
-{% end %}
+{% </detail> %}
 
 We're hitting this error because we've defined `PRODUCT_SHIPPING_API_LEVEL := 30`, and we could skip that and add these HALs later since our tree is still extremely barebones, but we may as well just add them now as well.
 
@@ -522,7 +522,7 @@ We can add this to our local manifest and `repo sync`:
 ```
 
 We see the HIDL interface:
-{% detail(title="vendor/qcom/opensource/interfaces/display/allocator/4.0/Android.bp", default_open=false) %}
+{% <detail title="vendor/qcom/opensource/interfaces/display/allocator/4.0/Android.bp" default_open={false}> %}
 ```python,name=vendor/qcom/opensource/interfaces/display/allocator/4.0/Android.bp
 hidl_interface {
     name: "vendor.qti.hardware.display.allocator@4.0",
@@ -542,7 +542,7 @@ hidl_interface {
     gen_java: false,
 }
 ```
-{% end %}
+{% </detail> %}
 
 and looks like Qualcomm hasn't made any additions:
 ```Java,name=vendor/qcom/opensource/interfaces/display/allocator/4.0/IQtiAllocator.hal
@@ -561,7 +561,7 @@ The HAL implementation is in `hardware/qcom/display`, so we first have to remove
 ```
 
 and we have our `cc_binary` definition which builds the service and provides our VINTF fragment `check_vintf` was looking for:
-{% detail(title="hardware/qcom/display/gralloc/Android.bp", default_open=false) %}
+{% <detail title="hardware/qcom/display/gralloc/Android.bp" default_open={false}> %}
 ```python,name=hardware/qcom/display/gralloc/Android.bp
 cc_binary {
     name: "vendor.qti.hardware.display.allocator-service",
@@ -599,7 +599,7 @@ cc_binary {
     vintf_fragments: ["vendor.qti.hardware.display.allocator-service.xml"],
 }
 ```
-{% end %}
+{% </detail> %}
 
 We also need to add these directories to our [Soong namespaces](https://source.android.com/docs/setup/reference/androidbp#namespace_modules) so that the modules defined within them are visible (because these Android.bp files define a `soong_namespace {}` block), otherwise we'll get unknown target errors.
 
@@ -689,7 +689,7 @@ for the Android version you're trying to port.
 ## A/B updates
 Our partition dumps show `_a` and `_b` partitions, so we can follow the [AB docs](https://source.android.com/docs/core/ota/ab/ab_implement#build-variables) to configure it.
 We don't have a recovery partition since that's implemented in `boot.img` nowadays, and we can add all the slotted partitions to `AB_OTA_PARTITIONS`.
-{% detail(title="A/B configuation", default_open=false) %}
+{% <detail title="A/B configuation" default_open={false}> %}
 ```diff
 diff --git a/BoardConfig.mk b/BoardConfig.mk
 index 6382dce..00f775e 100644
@@ -746,13 +746,13 @@ index 3e866fd..f670787 100644
 +  vbmeta \
 +  vbmeta_system
 ```
-{% end %}
+{% </detail> %}
 
 ## Dynamic partitions
 We also have a `super` partition, which means dynamic partition support. `BOARD_SUPER_PARTITION_SIZE` is simply the size of `super.img` in bytes, and `BOARD_MOTOROLA_DYNAMIC_PARTITIONS_SIZE` is `(SUPER_PARTITION_SIZE / 2) - 4194304`. This is all described in the [dynamic partition docs](https://source.android.com/docs/core/ota/dynamic_partitions/implement#implement-dynamic-partitions-new-devices).
 On the running device, we see that `/dev/block/bootdevice` is a symlink to `/dev/block/platform/soc/4804000.ufshc/` and set that accordingly.
 
-{% detail(title="A/B configuation", default_open=false) %}
+{% <detail title="A/B configuation" default_open={false}> %}
 ```diff
 diff --git a/BoardConfig.mk b/BoardConfig.mk
 index 00f775e..696ac86 100644
@@ -781,7 +781,7 @@ index f670787..23884af 100644
 +# Dynamic partitions
 +PRODUCT_USE_DYNAMIC_PARTITIONS := true
 ```
-{% end %}
+{% </detail> %}
 
 We can now `m` and see a much more reasonable 110k targets.
 
@@ -796,7 +796,7 @@ error: +out/target/product/ibiza/boot.img too large (50505728 > 0)
 so we can set `BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296`.
 
 and we need to specify filesystem types, which we can get from our `/etc/fstab.qcom`:
-{% detail(title="Error: unknown filesystem type", default_open=false) %}
+{% <detail title="Error: unknown filesystem type" default_open={false}> %}
 ```
 [ 99% 1233/1235] Target system fs image: out/target/product/ibiza/obj/PACKAGING/systemimage_intermediates/system.img
 FAILED: out/target/product/ibiza/obj/PACKAGING/systemimage_intermediates/system.img
@@ -814,7 +814,7 @@ Traceback (most recent call last):
   File "/aosp/android-12-1-0/out/host/linux-x86/bin/build_image/build_image.py", line 375, in BuildImageMkfs
 __main__.BuildImageError: Error: unknown filesystem type:
 ```
-{% end %}
+{% </detail> %}
 
 ```Make,name=BoardConfig.mk
 # Partitions
@@ -847,7 +847,7 @@ dtb address: 0x0000000001f00000
 `unpack_bootimg.py` gives us our offsets, `cmdline`, version, etc. We don't see `kernel base address` in our output, but it's defined in the script as `base + kernel_offset` and since our `kernel load address` is `0x8000` which matches the default `kernel offset`, our base address should simply be `0x0`.
 We also need to add `vendor_boot` to `AB_OTA_PARTITIONS`. Finally, we can add our `fstab` from the vendor_boot ramdisk.
 
-{% detail(title="Boot & Vendor Boot Changes", default_open=false) %}
+{% <detail title="Boot & Vendor Boot Changes" default_open={false}> %}
 ```diff
 diff --git a/BoardConfig.mk b/BoardConfig.mk
 index a2c924e..788d188 100644
@@ -903,7 +903,7 @@ index 23884af..b09e023 100644
    vendor \
    system_ext \
 ```
-{% end %}
+{% </detail> %}
 
 ## Trimming The Fstab Fat
 We don't care about userdata encryption or AVB at this point, so let's drop it from our `fstab` to make things easier:
@@ -1056,7 +1056,7 @@ std::string GetFstabPath() {
 
 ## Recovery boots!
 This time, the Motorola boot logo is replaced after a few seconds with... a black screen. I ran into this when porting TWRP - we need to set `TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888`. And - recovery boots!
-{{ figure(src="./aosp_recovery.jpeg", width=300, height=50, caption="AOSP recovery") }}
+{{ <figure src="./aosp_recovery.jpeg" width="300" height="50" caption="AOSP recovery" page /> }}
 
 # ADB, Userspace Fastboot, Misc. Improvements to Recovery
 Before we boot the system, let's fix some things with the recovery first, such as ADB so we don't have to keep using TWRP.
@@ -1157,7 +1157,7 @@ S    0.164444] i.it: ctartings%rvice 'servicemanaggr'...
 Seems like `/data` is read-only, which makes sense if we've switched root to `/system`, which is mounted read-only. So without an fstab to mount `userdata` on top of `/data`, we can't write to it.
 If we recall back to earlier, one of the locations is `/vendor/etc/fstab`, so let's drop it in there. We also have [user-data checkpointing](https://source.android.com/docs/core/ota/user-data-checkpoint) in our fstab, so we can follow those docs to mount a subset of partitions early, and then `userdata` late, as well as the metadata encryption docs (even though we're running with encryption disabled for now).
 
-{% detail(title="Fstab & Init changes", default_open=false) %}
+{% <detail title="Fstab & Init changes" default_open={false}> %}
 ```diff
 diff --git a/BoardConfig.mk b/BoardConfig.mk
 index 3464ea0..e11710b 100644
@@ -1212,7 +1212,7 @@ index e48ead6..66e4492 100644
 +    mount_all /vendor/etc/fstab.${ro.boot.hardware} --late
 
 ```
-{% end %}
+{% </detail> %}
 
 ## Error getting bootctrl module
 Our next error is:
@@ -1522,7 +1522,7 @@ If we check out the service, we see that `TARGET_USES_GRALLOC4` must be defined 
 so we define those SOONG_CONFIG variables and...
 
 ## Boot Animation!
-{{ figure(src="./bootanimation.jpeg", width=300, height=50, caption="Boot Animation") }}
+{{ <figure src="./bootanimation.jpeg" width="300" height="50" caption="Boot Animation" page /> }}
 Our first visual sign of progress that something's happening. We have hardware acceleration working, and can now continue with the rest of the services started by `init`.
 ```bash
 10-23 21:12:18.042   544   544 I SurfaceFlinger: Enter boot animation
@@ -1602,7 +1602,7 @@ X     ? android.hardware.soundtrigger@2.3::I*/* (/vendor/lib64/hw/)             
 ## Keymaster & Gatekeeper
 We skipped out on userdata encryption, but looks like we won't get away with skipping Gatekeeper & Keymaster after all..
 
-{% detail(title="IKeystore Errors", default_open=false) %}
+{% <detail title="IKeystore Errors" default_open={false}> %}
 ```Java
 06-24 01:01:51.402 16176 16176 V SystemUIService: SystemUIApplication constructed.
 06-24 01:02:03.376 16682 16702 I WindowManager: ******* TELLING SURFACE FLINGER WE ARE BOOTED!
@@ -1638,9 +1638,9 @@ We skipped out on userdata encryption, but looks like we won't get away with ski
 06-24 01:02:04.012 16622 16622 I Zygote  : Process 16682 exited due to signal 9 (Killed)
 06-24 01:02:04.012 16622 16622 E Zygote  : Exit zygote because system server (pid 16682) has terminated
 ```
-{% end %}
+{% </detail> %}
 
-{% detail(title="Even more crashes", default_open=false) %}
+{% <detail title="Even more crashes" default_open={false}> %}
 ```Bash
 --------- beginning of crash
 06-24 00:56:57.294 28321 28321 E AndroidRuntime: FATAL EXCEPTION: main
@@ -1840,13 +1840,13 @@ We skipped out on userdata encryption, but looks like we won't get away with ski
 06-24 00:57:23.061 29976 29976 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
 06-24 00:57:30.617 30385 30385 E AndroidRuntime: FATAL EXCEPTION: main
 ```
-{% end %}
+{% </detail> %}
 
 If we check out what the AOSP docs have to say:
 > LockSettingsService The Android system component responsible for user authentication, both password and fingerprint. It's not part of Keystore, but is relevant because Keystore supports the concept of authentication bound keys: keys that can be used only if the user has authenticated. LockSettingsService interacts with the Gatekeeper TA and Fingerprint TA to obtain authentication tokens, which it provides to the keystore daemon, and which are consumed by the KeyMint TA.
 
 we see that LockSettingsService -> Keystore -> Keymaster & Gatekeeper. We add those HALs in as blobs in our vendor tree:
-{% detail(title="All required blobs", default_open=false) %}
+{% <detail title="All required blobs" default_open={false}> %}
 ```diff
 diff --git a/proprietary-files.txt b/proprietary-files.txt
 index d013000..a15c6cc 100644
@@ -1906,11 +1906,11 @@ index d013000..a15c6cc 100644
 @@ -2941,7 +2943,7 @@ vendor/lib64/libqseed3.so
 +vendor/lib64/libssd.so
 ```
-{% end %}
+{% </detail> %}
 
 # AOSP boots!
 `com.android.bluetooth` is still crashing, but this finally gets us to the lockscreen!
-{{ figure(src="./lockscreen.jpeg", width=300, height=50, caption="Lock screen") }}
+{{ <figure src="./lockscreen.jpeg" width="300" height="50" caption="Lock screen" page /> }}
 
 # Fixing Userspace
 We've gotten the system to boot, but it's far from useable. The volume buttons don't work, the brightness slider doesn't work, there are no navigation buttons, the Settings app crashes - we've got a lot
@@ -1967,7 +1967,7 @@ index a15c6cc..b2d3dcd 100644
 ```
 
 ## Fixing Settings crash
-{% detail(title="No service published for: wifi", default_open=false) %}
+{% <detail title="No service published for: wifi" default_open={false}> %}
 ```Java
 06-25 18:06:21.606 19819 19819 E SystemServiceRegistry: No service published for: wifi
 06-25 18:06:21.606 19819 19819 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: wifi
@@ -2012,7 +2012,7 @@ index a15c6cc..b2d3dcd 100644
 06-25 18:06:21.608   648 20722 I DropBoxManagerService: add tag=system_app_wtf isTagEnabled=true flags=0x2
 06-25 18:06:21.609   648 19639 W ActivityTaskManager:   Force finishing activity com.android.settings/.Settings
 ```
-{% end %}
+{% </detail> %}
 
 AOSP docs has some info on the [Settings architecture](https://source.android.com/docs/core/settings/info-architecture).
 According to the stacktrace, the Settings Dashboard fragment calls `updateState` on each preference controller, and the `DeviceNamePreferenceController` attempts to get the WiFI system service:
@@ -2077,7 +2077,7 @@ frameworks/native/data/etc/android.hardware.wifi.xml:$(TARGET_COPY_OUT_VENDOR)/e
 and Settings no longer crashes.
 
 ## Fixing missing software navigation buttons/bar
-{{ figure(src="./no_nav.png", width=300, height=50, caption="No buttons!") }}
+{{ <figure src="./no_nav.png" width="300" height="50" caption="No buttons!" page /> }}
 We have selected 3-button navigation, but the bar isn't visible. If we select gesture navigation, we can go home by swiping up, but the bar isn't visible.
 Selecting either option prompts the respective overlay to be loaded, which sets some Android resource values (their source is `frameworks/base/packages/overlays/Android.mk`):
 ```Bash
@@ -2125,7 +2125,7 @@ However, we also see this:
 ```
 
 and for a quick test, `adb shell setprop qemu.hw.mainkeys 0 && adb shell stop & adb shell start` brings back our buttons!
-{{ figure(src="./nav.png", width=300, height=50, caption="Buttons!") }}
+{{ <figure src="./nav.png" width="300" height="50" caption="Buttons!" page /> }}
 
 But this is a real device, not a QEMU emulator, so we should override `config_showNavigationBar` with an overlay in our device tree, instead of modifying SystemUI resources directly.
 ```diff,name=device/motorola/ibiza/device-ibiza.mk

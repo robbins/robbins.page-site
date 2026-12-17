@@ -13,7 +13,9 @@ More recently, Google created the Cuttlefish emulator, which is a first-class ci
 After reading Nathan Chancellor's [excellent post](https://nathanchance.dev/posts/building-using-cuttlefish/) on how it easy it is to swap out the kernel on Cuttlefish, I decided to give building the kernel and a simple "Hello World" kernel module a shot, as the process has changed since then.
 
 # Building Android & Running Cuttlefish
-{{ note(header="Cuttlefish Prerequisites!", body="Unlike `goldfish`, Cuttlefish requires some host setup for it to run. I won't cover it in this blog post as I had to do some special setup for NixOS as it's not yet packaged in nixpkgs, but you can follow Google's documentation [here](https://source.android.com/docs/devices/cuttlefish/get-started).") }}
+
+> [!NOTE]
+> Unlike `goldfish`, Cuttlefish requires some host setup for it to run. I won't cover it in this blog post as I had to do some special setup for NixOS as it's not yet packaged in nixpkgs, but you can follow Google's documentation [here](https://source.android.com/docs/devices/cuttlefish/get-started).
 
 Cuttlefish can either be run from prebuilt artifacts from the AOSP CI, which saves a lot of disk space & CPU time, or it can be run from a local AOSP repo checkout.
 I'm going to focus on the latter, as that's what I'm using, but you can refer to the above link for information on running from prebuilts.
@@ -62,7 +64,7 @@ $ repo sync
 $ tools/bazel run //common-modules/virtual-device:virtual_device_x86_64_dist
 ```
 
-{% detail(title="View source tree", default_open=false) %}
+{% <detail title="View annotated source tree" default_open={false}> %}
 ```Bash
 > ls -l
 total 44
@@ -77,7 +79,7 @@ drwxr-xr-x 12 4096 Aug 24 19:30 prebuilts # Clang, GCC, JDK, NDK, etc.
 drwxr-xr-x  4 4096 Aug 24 19:29 test
 drwxr-xr-x  3 4096 Aug 24 19:29 tools # mkbootimg for creating Android boot.img's
 ```
-{% end %}
+{% </detail> %}
 
 This build provides us with (among other things), an initramfs (`./out/virtual_device_x86_64/dist/initramfs.img`) and the kernel image itself (`./out/virtual_device_x86_64/dist/bzImage`).
 Now we can simply tell Cuttlefish to boot using these files:
