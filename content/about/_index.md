@@ -3,4 +3,5 @@ title = "About Me"
 template = "prose.html"
 +++
 
-I'm currently a student at the University of Toronto studying Computer Science, Statistics, and French.
+Graduate of the University of Toronto, majoring in Computer Science with minors
+in Statistics and French.
